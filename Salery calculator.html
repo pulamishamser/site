@@ -1,0 +1,1152 @@
+
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>तलब क्याल्कुलेटर</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+:root{
+ --primary:#174b8b;--primary2:#2368b2;--ink:#172337;
+ --muted:#64748b;--line:#dce5ef;--bg:#f3f6fb;
+ --green:#087443;--red:#b42318
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif
+}
+header{
+ background:linear-gradient(120deg,#123c70,#2368b2);
+ color:#fff;padding:26px 16px 32px;text-align:center
+}
+header h1{font-size:clamp(21px,4vw,30px);margin:0 0 7px}
+header p{margin:0;color:#dcecff;font-size:14px}
+.wrap{max-width:1150px;margin:-16px auto 35px;padding:0 14px}
+.panel{
+ background:#fff;border:1px solid var(--line);border-radius:15px;
+ padding:20px;margin-bottom:16px;box-shadow:0 5px 18px #17365d0b
+}
+h2{font-size:18px;margin:0 0 16px;color:#183d68}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.field label{display:block;font-size:13px;font-weight:650;margin:0 0 6px}
+.field input,.field select{
+ width:100%;height:43px;border:1px solid #cbd7e5;border-radius:9px;
+ padding:8px 10px;background:#fff;color:var(--ink);
+ font:inherit;font-size:14px
+}
+.field input:focus,.field select:focus{
+ outline:2px solid #b7d4f6;border-color:var(--primary2)
+}
+.hint{font-size:11px;color:var(--muted);margin-top:5px}
+.checks{display:flex;gap:18px;flex-wrap:wrap;margin-top:13px;font-size:13px}
+.checks label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.money-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.stat{padding:15px;border-radius:12px;background:#f3f7fc;border:1px solid var(--line)}
+.stat small{display:block;color:var(--muted);font-size:12px}
+.stat strong{display:block;font-size:21px;margin-top:5px;font-weight:750}
+.stat.net{background:#eaf7f0;border-color:#b7e2c8}
+.stat.net strong{color:var(--green);font-size:25px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{
+ border:0;border-radius:9px;padding:11px 17px;
+ font:inherit;font-weight:700;cursor:pointer
+}
+.primary{background:var(--primary);color:white}
+.secondary{background:#eaf0f7;color:#24476e}
+.note{font-size:12px;color:var(--muted);line-height:1.65}
+.warning{
+ background:#fff8e8;border:1px solid #f1d79a;padding:12px;
+ border-radius:10px;font-size:12px;line-height:1.6;margin-top:13px
+}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
+#status.loading{color:#2368b2}
+#status.error{color:var(--red);font-weight:600}
+#status.ok{color:var(--green);font-weight:600}
+select:disabled{background:#f1f5f9;color:#94a3b8}
+
+/* कर्मचारी विवरण */
+.print-emp-summary{display:none}
+.print-emp-table{
+ width:100%;border-collapse:collapse;margin-top:8px;font-size:12px
+}
+.print-emp-table td{
+ padding:7px 8px;border:1px solid #cbd7e5;
+ text-align:left;font-weight:500
+}
+.print-emp-table td.lbl{
+ background:#f3f7fc;font-weight:700;color:#183d68;width:22%
+}
+.print-emp-table td.val{width:28%}
+
+/* पेरोल टेबुल */
+.payroll-wrap{
+ width:100%;overflow-x:auto;margin-top:18px;
+ border:1px solid #b8c9dc;border-radius:8px
+}
+.payroll-table{
+ width:100%;min-width:950px;border-collapse:collapse;
+ font-size:12px;background:#fff
+}
+.payroll-table th,.payroll-table td{
+ border:1px solid #cbd5e1;padding:9px 7px;
+ text-align:center;vertical-align:middle
+}
+.payroll-table thead th{
+ background:#eaf1fa;color:#183d68;font-weight:750
+}
+.payroll-table thead tr:first-child th{
+ background:#dce9f8;font-size:13px
+}
+.payroll-table td:first-child{
+ text-align:left;font-weight:600;min-width:205px
+}
+.payroll-table td.amount{
+ text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap
+}
+.payroll-table .section-row td{
+ background:#f3f7fc;font-weight:750;color:#183d68
+}
+.payroll-table .total-row td{
+ background:#eaf1fa;font-weight:800;border-top:2px solid #8ca8c8
+}
+.payroll-table .net-row td{
+ background:#eaf7f0;color:#075b36;font-weight:800;
+ border-top:2px solid #9acdae
+}
+.payroll-table .muted-cell{color:#94a3b8}
+.payroll-footnote{
+ font-size:11px;color:var(--muted);margin-top:9px;line-height:1.6
+}
+
+@media(max-width:700px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .summary{grid-template-columns:1fr 1fr}
+ .stat.net{grid-column:span 2}
+ .panel{padding:16px}
+ .money-grid{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+ .grid{grid-template-columns:1fr 1fr;gap:10px}
+ .field label{font-size:12px}
+ .field input,.field select{font-size:13px}
+ .summary{gap:8px}
+ .stat strong{font-size:18px}
+}
+
+/* PDF तयार गर्दा प्रयोग हुने छुट्टै क्षेत्र */
+.pdf-document{
+ width:1100px;
+ padding:22px;
+ background:#fff;
+ color:#172337;
+ font-family:"Noto Sans Devanagari","Nirmala UI",sans-serif;
+}
+.pdf-document h1{
+ text-align:center;font-size:21px;color:#174b8b;margin:0 0 5px
+}
+.pdf-document .pdf-subtitle{
+ text-align:center;font-size:12px;margin:0 0 15px;color:#475569
+}
+.pdf-document h2{
+ font-size:15px;margin:12px 0 8px;color:#183d68
+}
+.pdf-document .print-emp-summary{display:block!important}
+.pdf-document .summary{gap:7px}
+.pdf-document .stat{padding:9px}
+.pdf-document .stat strong{font-size:15px}
+.pdf-document .stat.net strong{font-size:17px}
+.pdf-document .payroll-wrap{
+ overflow:visible;border:0;margin-top:12px
+}
+.pdf-document .payroll-table{
+ width:100%;min-width:0;table-layout:fixed;font-size:9px
+}
+.pdf-document .payroll-table th,
+.pdf-document .payroll-table td{
+ padding:6px 4px;overflow-wrap:anywhere
+}
+.pdf-document .payroll-table td:first-child{
+ min-width:0;width:19%
+}
+.pdf-document .payroll-table th:first-child{width:19%}
+.pdf-document .payroll-footnote{font-size:9px}
+.pdf-document .actions{display:none!important}
+.pdf-document .panel{
+ box-shadow:none;border:0;border-radius:0;padding:8px 0;margin:0
+}
+.pdf-document .pdf-emp-heading{margin-top:10px}
+.pdf-document .payroll-table thead th,
+.pdf-document .payroll-table .total-row td,
+.pdf-document .payroll-table .net-row td,
+.pdf-document .payroll-table .section-row td{
+ -webkit-print-color-adjust:exact;
+ print-color-adjust:exact
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>सरकारी तलब तथा सुविधा क्याल्कुलेटर</h1>
+ <p id="headerSubtitle">आर्थिक वर्ष २०८३/८४ — नेपाल सकार अर्थमन्त्रालयको आधिकारिक तलबमानअनुसार गणना</p>
+</header>
+
+<main class="wrap">
+
+<!-- १. कर्मचारी विवरण -->
+<section class="panel" id="empFormPanel">
+<h2>१. कर्मचारीको विवरण</h2>
+
+<div class="grid">
+ <div class="field">
+  <label for="fiscal">आर्थिक वर्ष</label>
+  <select id="fiscal"><option value="२०८३/८४">२०८३/८४</option></select>
+ </div>
+
+ <div class="field">
+  <label for="sector">सेवा / क्षेत्र</label>
+  <select id="sector"><option value="">लोड हुँदै...</option></select>
+ </div>
+
+ <div class="field">
+  <label for="class">श्रेणी / समूह</label>
+  <select id="class"><option value="">श्रेणी छान्नुहोस्</option></select>
+ </div>
+
+ <div class="field">
+  <label for="level">पद / तह</label>
+  <select id="level"><option value="">तह छान्नुहोस्</option></select>
+ </div>
+
+ <div class="field">
+  <label for="grade">ग्रेड संख्या</label>
+  <select id="grade"><option value="0">०</option></select>
+ </div>
+
+ <div class="field">
+  <label for="months">महिना संख्या</label>
+  <input id="months" type="number" min="1" max="12" value="1">
+ </div>
+</div>
+
+<div id="rowInfo" class="hint" style="margin-top:6px"></div>
+<div id="status" class="hint" style="margin-top:4px"></div>
+
+<div class="print-emp-summary">
+ <table class="print-emp-table">
+  <tbody>
+   <tr>
+    <td class="lbl">आर्थिक वर्ष</td>
+    <td class="val" id="pFiscal">२०८३/८४</td>
+    <td class="lbl">सेवा / क्षेत्र</td>
+    <td class="val" id="pSector">-</td>
+   </tr>
+   <tr>
+    <td class="lbl">श्रेणी / समूह</td>
+    <td class="val" id="pClass">-</td>
+    <td class="lbl">पद / तह</td>
+    <td class="val" id="pLevel">-</td>
+   </tr>
+   <tr>
+    <td class="lbl">ग्रेड संख्या</td>
+    <td class="val" id="pGrade">०</td>
+    <td class="lbl">महिना संख्या</td>
+    <td class="val" id="pMonths">१</td>
+   </tr>
+  </tbody>
+ </table>
+</div>
+</section>
+
+<!-- २. आम्दानी -->
+<section class="panel" id="incomePanel">
+<h2>२. मासिक आम्दानी विवरण (रु.)</h2>
+
+<div class="money-grid">
+ <div class="field">
+  <label for="basic">आधारभूत मासिक तलब</label>
+  <input id="basic" type="number" min="0" value="0">
+ </div>
+
+ <div class="field">
+  <label for="gradeRate">एक ग्रेडको रकम</label>
+  <input id="gradeRate" type="number" min="0" value="0">
+ </div>
+
+ <div class="field">
+  <label for="admin">प्रशासन / प्रोत्साहन भत्ता</label>
+  <input id="admin" type="number" min="0" value="0">
+ </div>
+
+ <div class="field">
+  <label for="otherAdd">अन्य सुविधा / थप रकम</label>
+  <input id="otherAdd" type="number" min="0" value="0">
+ </div>
+</div>
+
+<div class="checks">
+ <label>
+  <input id="incentive10" type="checkbox">
+  वृद्धि पश्चात् तलबको १०% प्रोत्साहन भत्ता स्वतः गणना गर्ने
+ </label>
+
+ <label>
+  <input id="festivalAllowance" type="checkbox">
+  चाडपर्व खर्च समावेश गर्ने
+ </label>
+</div>
+
+<p class="hint">प्रोत्साहन भत्ता तथा चाडपर्व खर्च लागू हुने अवस्था भए मात्र विकल्प छान्नुहोस्।</p>
+</section>
+
+<!-- ३. कट्टी -->
+<section class="panel" id="deductionPanel">
+<h2>३. मासिक कट्टी विवरण (रु.)</h2>
+
+<div class="money-grid">
+ <div class="field">
+  <label for="pfPreset">सञ्चय कोष / निवृत्तभरण प्रणाली</label>
+  <select id="pfPreset">
+   <option value="10">पुरानो सञ्चय कोष प्रणाली (१०%)</option>
+   <option value="6">योगदानमा आधारित निवृत्तभरण — २०७६ पछि (६%)</option>
+   <option value="custom">अन्य / स्वनिर्धारित (%)</option>
+  </select>
+ </div>
+
+ <div class="field">
+  <label for="pfRate">सञ्चय कोष / निवृत्तभरण दर (%)</label>
+  <input id="pfRate" type="number" min="0" max="100" step="0.1" value="10">
+ </div>
+
+ <div class="field">
+  <label for="cit">नागरिक लगानी कोष (ऐच्छिक बचत)</label>
+  <input id="cit" type="number" min="0" value="0">
+ </div>
+
+ <div class="field">
+  <label for="insurance">सावधिक जीवन बीमा कोष कट्टी (मासिक)</label>
+  <input id="insurance" type="number" min="0" value="400">
+ </div>
+
+ <div class="field">
+  <label for="otherDeduct">अन्य कट्टी</label>
+  <input id="otherDeduct" type="number" min="0" value="0">
+ </div>
+</div>
+
+<div class="checks">
+ <label>
+  <input id="citLife400" type="checkbox" checked>
+  सावधिक जीवन बीमा: कर्मचारी रु. ४०० + सरकार रु. ४०० थप
+ </label>
+</div>
+
+<p class="hint">
+ सावधिक जीवन बीमा कोषमा कर्मचारीको मासिक रु. ४०० कट्टीमा सरकारले रु. ४०० थप गर्ने व्यवस्था लागू भए मात्र विकल्प छान्नुहोस्।
+ ऐच्छिक CIT मा सरकारी थप हुँदैन।
+</p>
+</section>
+
+<!-- ४. पेरोल नतिजा -->
+<section class="panel" id="resultPanel">
+<h2>४. तलब गणनाको नतिजा (पेरोल सिट)</h2>
+
+<div class="summary">
+ <div class="stat">
+  <small>एक महिनाको कुल आम्दानी</small>
+  <strong id="monthlyGross">रु. ०.००</strong>
+ </div>
+
+ <div class="stat">
+  <small>एक महिनाको कुल तलब कट्टी</small>
+  <strong id="monthlyDeduct">रु. ०.००</strong>
+ </div>
+
+ <div class="stat net">
+  <small>एक महिनाको खुद पाउने रकम</small>
+  <strong id="monthlyNet">रु. ०.००</strong>
+ </div>
+
+ <div class="stat">
+  <small>छानिएका महिनाको कुल आम्दानी</small>
+  <strong id="totalGross">रु. ०.००</strong>
+ </div>
+
+ <div class="stat">
+  <small>छानिएका महिनाको कुल तलब कट्टी</small>
+  <strong id="totalDeduct">रु. ०.००</strong>
+ </div>
+
+ <div class="stat net">
+  <small>छानिएका महिनाको खुद पाउने रकम</small>
+  <strong id="totalNet">रु. ०.००</strong>
+ </div>
+</div>
+
+<div class="payroll-wrap">
+<table class="payroll-table">
+<thead>
+ <tr>
+  <th rowspan="2">विवरण</th>
+  <th colspan="2">पाउने</th>
+  <th colspan="2">कट्टी विवरण</th>
+  <th colspan="2">कट्टी गरी पाउने खुद रकम</th>
+ </tr>
+ <tr>
+  <th>एक महिनाको रकम</th>
+  <th>छानिएका महिनाको रकम</th>
+  <th>सरकारबाट थप</th>
+  <th>तलबबाट कट्टी</th>
+  <th>एक महिनाको खुद रकम</th>
+  <th>छानिएका महिनाको खुद रकम</th>
+ </tr>
+</thead>
+
+<tbody>
+ <tr class="section-row">
+  <td colspan="7">क. पाउने रकम (तलब तथा सुविधा)</td>
+ </tr>
+
+ <tr>
+  <td>आधारभूत मासिक तलब</td>
+  <td class="amount" id="pBasicM">रु. ०.००</td>
+  <td class="amount" id="pBasicT">रु. ०.००</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+ </tr>
+
+ <tr>
+  <td>जम्मा ग्रेड रकम</td>
+  <td class="amount" id="pGradeM">रु. ०.००</td>
+  <td class="amount" id="pGradeT">रु. ०.००</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+ </tr>
+
+ <tr>
+  <td>प्रशासन / प्रोत्साहन भत्ता</td>
+  <td class="amount" id="pAdminM">रु. ०.००</td>
+  <td class="amount" id="pAdminT">रु. ०.००</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+ </tr>
+
+ <tr>
+  <td>चाडपर्व खर्च</td>
+  <td class="amount" id="pFestivalM">रु. ०.००</td>
+  <td class="amount" id="pFestivalT">रु. ०.००</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+ </tr>
+
+ <tr>
+  <td>अन्य सुविधा / थप रकम</td>
+  <td class="amount" id="pOtherM">रु. ०.००</td>
+  <td class="amount" id="pOtherT">रु. ०.००</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+ </tr>
+
+ <tr class="total-row">
+  <td>जम्मा पाउने रकम (कुल आम्दानी)</td>
+  <td class="amount" id="pGrossM">रु. ०.००</td>
+  <td class="amount" id="pGrossT">रु. ०.००</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+ </tr>
+
+ <tr class="section-row">
+  <td colspan="7">ख. कट्टी विवरण (सरकारी थप तथा कर्मचारी कट्टी)</td>
+ </tr>
+
+ <tr>
+  <td>सञ्चय कोष / निवृत्तभरण</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+  <td class="amount" id="pGovPFM">रु. ०.००</td>
+  <td class="amount" id="pPFDeductM">रु. ०.००</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+ </tr>
+
+ <tr>
+  <td>नागरिक लगानी कोष (ऐच्छिक CIT)</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+  <td class="amount">रु. ०.००</td>
+  <td class="amount" id="pCITM">रु. ०.००</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+ </tr>
+
+ <tr>
+  <td>सावधिक जीवन बीमा कोष</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+  <td class="amount" id="pGovInsM">रु. ०.००</td>
+  <td class="amount" id="pInsDeductM">रु. ०.००</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+ </tr>
+
+ <tr>
+  <td>अन्य कट्टी</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+  <td class="muted-cell">—</td>
+  <td class="amount" id="pOtherDeductM">रु. ०.००</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+ </tr>
+
+ <tr class="total-row">
+  <td>जम्मा सरकारी थप / तलबबाट कट्टी</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+  <td class="amount" id="pGovTotalM">रु. ०.००</td>
+  <td class="amount" id="pDeductM">रु. ०.००</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+ </tr>
+
+ <tr class="net-row">
+  <td>कट्टी गरी पाउने खुद रकम</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+  <td class="amount" id="pNetM">रु. ०.००</td>
+  <td class="amount" id="pNetT">रु. ०.००</td>
+ </tr>
+
+ <tr class="total-row">
+  <td>छानिएका महिनाको जम्मा सरकारी थप</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+  <td class="amount" id="pGovTotalT">रु. ०.००</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td><td class="muted-cell">—</td>
+ </tr>
+
+ <tr class="total-row">
+  <td>छानिएका महिनाको जम्मा तलब कट्टी</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+  <td class="muted-cell">—</td>
+  <td class="amount" id="pDeductT">रु. ०.००</td>
+  <td class="muted-cell">—</td><td class="muted-cell">—</td>
+ </tr>
+</tbody>
+</table>
+</div>
+
+<p class="payroll-footnote">
+ नोट: सरकारबाट थपिने रकम कर्मचारीले हातमा पाउने खुद तलबमा जोडिँदैन।
+ यो रकम सम्बन्धित कोषमा जम्मा हुने सरकारी अंश हो।
+</p>
+
+<div class="actions">
+ <button type="button" class="primary" onclick="downloadPDF()">
+  PDF डाउनलोड गर्नुहोस्
+ </button>
+ <button type="button" class="secondary" onclick="resetForm()">
+  रिसेट गर्नुहोस्
+ </button>
+</div>
+</section>
+
+<!-- जानकारी -->
+<section class="panel" id="infoPanel">
+<h2>महत्त्वपूर्ण जानकारीविमान <br>सम्भार समूह (अनुसूची-२):</h2>
+<p class="note">
+
+नेपाली सेना (अनुसूची-२) भित्र विमान सम्भार समूह को तलबमान साधारण समूहभन्दा फरक छ (जस्तै: पाइलट उपरथी रु. ८४,८५३; सहायक रथी रु. ७७,७९८; सेनानी रु. ६४,८४४; सुबेदार रु. ४०,१७६)। क्याल्कुलेटरमा राख्दा पदको नामसँगै (विमान सम्भार) उल्लेख गर्नु उपयुक्त हुन्छ।
+</p>
+
+
+<div class="warning">
+ <b>गणना सूत्र:</b>
+ नियमित मासिक आम्दानी = आधारभूत तलब + ग्रेड रकम + मासिक भत्ता + अन्य सुविधा।
+ वार्षिक कुल आम्दानी = नियमित मासिक आम्दानी × छानिएका महिना + वर्षमा एकपटकको चाडपर्व खर्च।
+ खुद पाउने = कुल आम्दानी − कर्मचारी कट्टी।
+ सरकारी थप रकम खुद तलबमा जोडिँदैन।
+</div>
+</div>
+</section>
+
+<footer>नेपाल कर्मचारी तलब तथा सुविधा क्याल्कुलेटर · आर्थिक वर्ष २०८३/८४</footer>
+
+</main>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbx0C6WQ_lKguRGl6OjUMLWBq_CvnQPM9P4M0ykx0DM76MFB29uccSLQ8hBweCwQgqvP/exec';
+const $ = id => document.getElementById(id);
+
+let salaryData = [];
+let allowanceData = [];
+let deductionData = [];
+
+function toEn(v){
+ if(v===null||v===undefined||v==='')return 0;
+ const map={'०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'};
+ const s=String(v).replace(/[०-९]/g,d=>map[d]).replace(/[^\d.\-]/g,'');
+ const n=parseFloat(s);
+ return isNaN(n)?0:n;
+}
+
+function toNeNum(v){
+ const map={'0':'०','1':'१','2':'२','3':'३','4':'४','5':'५','6':'६','7':'७','8':'८','9':'९'};
+ return String(v).replace(/[0-9]/g,d=>map[d]);
+}
+
+function pickVal(row,keys){
+ for(const k of keys){
+  if(row[k]!==undefined&&row[k]!==null&&String(row[k]).trim()!==''){
+   return row[k];
+  }
+ }
+ return '';
+}
+
+function setStatus(msg,cls){
+ const el=$('status');
+ if(!el)return;
+ el.textContent=msg||'';
+ el.className='hint '+(cls||'');
+}
+
+function n(id){
+ return Math.max(0,Number($(id).value)||0);
+}
+
+function fmt(v){
+ return 'रु. '+(Number(v)||0).toLocaleString('en-IN',{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ });
+}
+
+function updateHeaderAndPrintSummary(){
+ const fyVal=($('fiscal').value||'.........').trim();
+ $('headerSubtitle').textContent=`आर्थिक वर्ष ${fyVal} — आधिकारिक तलबमानअनुसार गणना`;
+
+ const sectorVal=($('sector').value||'').trim()||'-';
+ const classVal=($('class').value||'').trim()||'-';
+ const lvlOpt=$('level').options[$('level').selectedIndex];
+ let levelVal='-';
+
+ if($('level').value&&lvlOpt){
+  levelVal=lvlOpt.textContent.replace(/\s*\([^)]*\)\s*$/,'').trim()||lvlOpt.textContent.trim();
+ }
+
+ const gradeVal=toNeNum(String(n('grade')));
+ const monthsVal=toNeNum(String(Math.max(1,Math.min(12,Math.floor(n('months')||1)))));
+
+ $('pFiscal').textContent=fyVal;
+ $('pSector').textContent=sectorVal;
+ $('pClass').textContent=classVal;
+ $('pLevel').textContent=levelVal;
+ $('pGrade').textContent=gradeVal;
+ $('pMonths').textContent=monthsVal;
+}
+
+/* PDF डाउनलोड */
+async function downloadPDF(){
+ if(typeof html2pdf==='undefined'){
+  alert('PDF लाइब्रेरी लोड भएन। इन्टरनेट जडान जाँच गर्नुहोस्।');
+  return;
+ }
+
+ const button=document.querySelector('.actions .primary');
+ const oldText=button?button.textContent:'';
+ if(button){
+  button.disabled=true;
+  button.textContent='PDF तयार हुँदैछ...';
+ }
+
+ let overlay=null;
+
+ try{
+  updateHeaderAndPrintSummary();
+  calculate();
+
+  overlay=document.createElement('div');
+  overlay.className='pdf-overlay';
+
+  const pdfArea=document.createElement('div');
+  pdfArea.className='pdf-document';
+
+  const heading=document.createElement('div');
+  heading.innerHTML=`
+   <h1>नेपाल कर्मचारी तलब तथा सुविधा विवरण</h1>
+   <p class="pdf-subtitle">${$('headerSubtitle').textContent}</p>
+   <h2 class="pdf-emp-heading">१. कर्मचारीको विवरण</h2>
+  `;
+  pdfArea.appendChild(heading);
+
+  const empTable=document.querySelector('.print-emp-table').cloneNode(true);
+  empTable.removeAttribute('id');
+  empTable.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+
+  const empSummary=document.createElement('div');
+  empSummary.style.display='block';
+  empSummary.appendChild(empTable);
+  pdfArea.appendChild(empSummary);
+
+  const resultCopy=$('resultPanel').cloneNode(true);
+  resultCopy.removeAttribute('id');
+  resultCopy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  resultCopy.querySelectorAll('.actions').forEach(el=>el.remove());
+
+  const resultHeading=resultCopy.querySelector('h2');
+  if(resultHeading){
+   resultHeading.textContent='२. तलब गणनाको नतिजा (पेरोल सिट)';
+  }
+
+  pdfArea.appendChild(resultCopy);
+  overlay.appendChild(pdfArea);
+  document.body.appendChild(overlay);
+
+  if(document.fonts&&document.fonts.ready){
+   await document.fonts.ready;
+  }
+
+  await new Promise(resolve=>
+   requestAnimationFrame(()=>requestAnimationFrame(resolve))
+  );
+  await new Promise(resolve=>setTimeout(resolve,300));
+
+  await html2pdf().set({
+   margin:[7,7,7,7],
+   filename:'Nepal_Employee_Salary_Report.pdf',
+   image:{type:'jpeg',quality:0.98},
+   html2canvas:{
+    scale:2,
+    useCORS:true,
+    backgroundColor:'#ffffff',
+    scrollX:0,
+    scrollY:0,
+    windowWidth:1100
+   },
+   jsPDF:{
+    unit:'mm',
+    format:'a4',
+    orientation:'landscape'
+   },
+   pagebreak:{mode:['css','legacy']}
+  }).from(pdfArea).save();
+
+ }catch(error){
+  console.error('PDF त्रुटि:',error);
+  alert('PDF बनाउन समस्या भयो: '+(error.message||'पुनः प्रयास गर्नुहोस्।'));
+ }finally{
+  if(overlay)overlay.remove();
+  if(button){
+   button.disabled=false;
+   button.textContent=oldText;
+  }
+ }
+}
+
+/* Google Sheets बाट डाटा */
+async function loadData(){
+ setStatus('डाटा लोड हुँदै...','loading');
+
+ try{
+  const url=API_URL+(API_URL.includes('?')?'&':'?')+'action=all';
+  const res=await fetch(url,{cache:'no-store'});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+
+  const json=await res.json();
+  if(!json.ok)throw new Error(json.error||'API त्रुटि');
+
+  salaryData=(json.salary||[]).map((r,idx)=>({...r,_idx:idx}));
+  allowanceData=json.allowance||[];
+  deductionData=json.deduction||[];
+
+  if(!salaryData.length)throw new Error('SalaryRates शीटमा डाटा भेटिएन');
+
+  populateSectors();
+  applyIncentiveLabel();
+  applyFestivalLabel();
+  syncCitLifeCheckbox();
+  calculate();
+
+  setStatus('डाटा लोड भयो — '+salaryData.length+' वटा दर फेला परे','ok');
+
+ }catch(err){
+  console.error(err);
+  setStatus('डाटा लोड हुन सकेन: '+err.message,'error');
+  calculate();
+ }
+}
+
+function populateSectors(){
+ const sectors=[...new Set(
+  salaryData.map(r=>String(pickVal(r,['सेवा/क्षेत्र','सेवा / क्षेत्र'])||'').trim()).filter(Boolean)
+ )];
+
+ const sel=$('sector');
+ sel.innerHTML='<option value="">क्षेत्र छान्नुहोस्</option>';
+
+ sectors.forEach(s=>{
+  const o=document.createElement('option');
+  o.value=s;
+  o.textContent=s;
+  sel.appendChild(o);
+ });
+}
+
+function populateClassesAndLevels(){
+ const sector=$('sector').value.trim();
+
+ const rows=salaryData.filter(r=>
+  String(pickVal(r,['सेवा/क्षेत्र','सेवा / क्षेत्र'])||'').trim()===sector
+ );
+
+ const classes=[...new Set(
+  rows.map(r=>String(pickVal(r,['श्रेणी'])||'').trim()).filter(c=>c&&c!=='-')
+ )];
+
+ const csel=$('class');
+ const prevClass=csel.value;
+ csel.innerHTML='<option value="">सबै श्रेणी / छान्नुहोस्</option>';
+
+ classes.forEach(v=>{
+  const o=document.createElement('option');
+  o.value=v;
+  o.textContent=v;
+  csel.appendChild(o);
+ });
+
+ if(classes.includes(prevClass))csel.value=prevClass;
+ populateLevels();
+}
+
+function populateLevels(){
+ const sector=$('sector').value.trim();
+ const selectedClass=$('class').value.trim();
+
+ const rows=salaryData.filter(r=>{
+  const matchSector=String(pickVal(r,['सेवा/क्षेत्र','सेवा / क्षेत्र'])||'').trim()===sector;
+  const rowClass=String(pickVal(r,['श्रेणी'])||'').trim();
+  return matchSector&&(!selectedClass||rowClass===selectedClass);
+ });
+
+ const lsel=$('level');
+ lsel.innerHTML='<option value="">पद / तह छान्नुहोस्</option>';
+
+ rows.forEach(r=>{
+  const lvl=String(pickVal(r,['पद/तह','तह'])||'').trim();
+  const cls=String(pickVal(r,['श्रेणी'])||'').trim();
+  if(!lvl)return;
+
+  const o=document.createElement('option');
+  o.value=String(r._idx);
+  o.textContent=(!selectedClass&&cls&&cls!=='-')?`${lvl} (${cls})`:lvl;
+  lsel.appendChild(o);
+ });
+
+ $('basic').value=0;
+ $('gradeRate').value=0;
+ $('rowInfo').textContent='';
+ resetGradeSelect();
+}
+
+$('fiscal').addEventListener('change',()=>{
+ updateHeaderAndPrintSummary();
+ calculate();
+});
+
+$('sector').addEventListener('change',()=>{
+ $('class').value='';
+ populateClassesAndLevels();
+ calculate();
+});
+
+$('class').addEventListener('change',()=>{
+ populateLevels();
+ calculate();
+});
+
+$('level').addEventListener('change',()=>{
+ if($('level').value===''){
+  $('basic').value=0;
+  $('gradeRate').value=0;
+  $('rowInfo').textContent='';
+  resetGradeSelect();
+  calculate();
+  return;
+ }
+
+ const idx=Number($('level').value);
+ const row=salaryData.find(r=>r._idx===idx);
+
+ if(!row){
+  $('rowInfo').textContent='';
+  resetGradeSelect();
+  calculate();
+  return;
+ }
+
+ const basic=toEn(pickVal(row,['आधारभूत तलब','आधारभूत मासिक तलब']));
+ const rate=toEn(pickVal(row,['ग्रेड दर','एक ग्रेडको रकम']));
+ const maxGrade=Math.max(0,Math.floor(toEn(pickVal(row,['ग्रेड संख्या','अधिकतम ग्रेड']))));
+ const cls=String(pickVal(row,['श्रेणी'])||'').trim();
+ const rem=String(pickVal(row,['कैफियत'])||'').trim();
+
+ if(cls&&cls!=='-'){
+  const csel=$('class');
+  if([...csel.options].some(opt=>opt.value===cls))csel.value=cls;
+ }
+
+ $('basic').value=basic;
+ $('gradeRate').value=rate;
+
+ const gsel=$('grade');
+ gsel.innerHTML='';
+
+ for(let i=0;i<=maxGrade;i++){
+  const o=document.createElement('option');
+  o.value=i;
+  o.textContent=i.toLocaleString('ne-NP');
+  gsel.appendChild(o);
+ }
+
+ gsel.value=0;
+ $('rowInfo').textContent=rem?`विवरण: ${rem}`:'';
+ calculate();
+});
+
+function resetGradeSelect(){
+ const gsel=$('grade');
+ gsel.innerHTML='<option value="0">०</option>';
+ gsel.value=0;
+}
+
+/* भत्ता दर */
+function getRateFromSheet(nameParts,fallback){
+ const row=allowanceData.find(r=>{
+  const name=String(pickVal(r,['भत्ताको नाम','भत्ता'])||'');
+  return nameParts.some(part=>name.includes(part));
+ });
+
+ if(!row)return fallback;
+
+ const raw=pickVal(row,['दर/रकम']);
+ if(raw===''||raw===null||raw===undefined)return fallback;
+
+ const value=String(raw).trim();
+ const number=toEn(value);
+
+ if(value.includes('%'))return number>0?number/100:fallback;
+
+ // Sheet मा 10 वा 100 जस्ता प्रतिशत अंक राखिएको अवस्थामा
+ if(number>0&&number<=100)return number/100;
+
+ return fallback;
+}
+
+function getIncentiveRate(){
+ return getRateFromSheet(['प्रोत्साहन'],0.10);
+}
+
+function getFestivalRate(){
+ return getRateFromSheet(['चाडपर्व','पर्व'],1.0);
+}
+
+function applyIncentiveLabel(){
+ const rate=getIncentiveRate();
+ const cb=$('incentive10');
+ if(!cb)return;
+
+ const wasChecked=cb.checked;
+ const label=cb.parentElement;
+ const pct=(rate*100).toLocaleString('ne-NP',{maximumFractionDigits:2});
+
+ label.innerHTML='<input id="incentive10" type="checkbox"> वृद्धि पश्चात् तलबको '+pct+'% प्रोत्साहन भत्ता स्वतः गणना गर्ने';
+ $('incentive10').checked=wasChecked;
+ $('incentive10').addEventListener('change',calculate);
+}
+
+function applyFestivalLabel(){
+ const rate=getFestivalRate();
+ const cb=$('festivalAllowance');
+ if(!cb)return;
+
+ const wasChecked=cb.checked;
+ const label=cb.parentElement;
+ const pct=(rate*100).toLocaleString('ne-NP',{maximumFractionDigits:2});
+
+ label.innerHTML='<input id="festivalAllowance" type="checkbox"> चाडपर्व खर्च समावेश गर्ने (तलबस्केल + ग्रेडको '+pct+'%)';
+ $('festivalAllowance').checked=wasChecked;
+ $('festivalAllowance').addEventListener('change',calculate);
+}
+
+/* सञ्चय कोष दर */
+$('pfPreset').addEventListener('change',()=>{
+ const val=$('pfPreset').value;
+ if(val==='10'||val==='6')$('pfRate').value=Number(val);
+ calculate();
+});
+
+$('pfRate').addEventListener('input',()=>{
+ const cur=Number($('pfRate').value);
+ if(cur===10)$('pfPreset').value='10';
+ else if(cur===6)$('pfPreset').value='6';
+ else $('pfPreset').value='custom';
+ calculate();
+});
+
+/* जीवन बीमा */
+function syncCitLifeCheckbox(){
+ const cb=$('citLife400');
+ if(!cb)return;
+
+ if(cb.checked){
+  $('insurance').value=400;
+ }else if(Number($('insurance').value)===400){
+  $('insurance').value=0;
+ }
+}
+
+$('citLife400').addEventListener('change',()=>{
+ syncCitLifeCheckbox();
+ calculate();
+});
+
+function put(id,value){
+ const el=$(id);
+ if(el)el.textContent=fmt(value);
+}
+
+/* मुख्य तलब गणना */
+function calculate(){
+ updateHeaderAndPrintSummary();
+
+ const basic=n('basic');
+ const gradeAmt=n('gradeRate')*n('grade');
+ const salary=basic+gradeAmt;
+
+ // प्रोत्साहन भत्ता मासिक आम्दानीमा जोडिन्छ
+ const incentive=$('incentive10').checked
+  ?salary*getIncentiveRate()
+  :0;
+
+ const admin=n('admin')+incentive;
+ const other=n('otherAdd');
+
+ // चाडपर्व खर्च वार्षिक रूपमा एकपटक मात्र
+ const festival=$('festivalAllowance').checked
+  ?salary*getFestivalRate()
+  :0;
+
+ // नियमित मासिक आम्दानी: चाडपर्व खर्चबाहेक
+ const monthlyGross=salary+admin+other;
+
+ // मासिक कर्मचारी कट्टी
+ const pf=salary*n('pfRate')/100;
+ const cit=n('cit');
+ const ins=n('insurance');
+ const od=n('otherDeduct');
+ const monthlyDeduct=pf+cit+ins+od;
+
+ // मासिक खुद रकम
+ const monthlyNet=monthlyGross-monthlyDeduct;
+
+ // महिना संख्या
+ const months=Math.max(1,Math.min(12,Math.floor(n('months')||1)));
+
+ // छानिएका महिनाको हिसाब
+ // चाडपर्व खर्च एकपटक मात्र थपिन्छ
+ const totalGross=(monthlyGross*months)+festival;
+ const totalDeduct=monthlyDeduct*months;
+ const totalNet=(monthlyNet*months)+festival;
+
+ // सरकारी योगदान
+ const govPF=pf;
+ const govIns=$('citLife400').checked?400:0;
+ const govTotal=govPF+govIns;
+
+ // सारांश
+ put('monthlyGross',monthlyGross);
+ put('monthlyDeduct',monthlyDeduct);
+ put('monthlyNet',monthlyNet);
+
+ put('totalGross',totalGross);
+ put('totalDeduct',totalDeduct);
+ put('totalNet',totalNet);
+
+ // पाउने रकम
+ put('pBasicM',basic);
+ put('pBasicT',basic*months);
+
+ put('pGradeM',gradeAmt);
+ put('pGradeT',gradeAmt*months);
+
+ put('pAdminM',admin);
+ put('pAdminT',admin*months);
+
+ // चाडपर्व खर्च मासिक होइन, वार्षिक एकपटक
+ put('pFestivalM',0);
+ put('pFestivalT',festival);
+
+ put('pOtherM',other);
+ put('pOtherT',other*months);
+
+ // कुल आम्दानी
+ put('pGrossM',monthlyGross);
+ put('pGrossT',totalGross);
+
+ // सरकारी थप
+ put('pGovPFM',govPF);
+ put('pGovInsM',govIns);
+ put('pGovTotalM',govTotal);
+ put('pGovTotalT',govTotal*months);
+
+ // कर्मचारी कट्टी
+ put('pPFDeductM',pf);
+ put('pCITM',cit);
+ put('pInsDeductM',ins);
+ put('pOtherDeductM',od);
+ put('pDeductM',monthlyDeduct);
+ put('pDeductT',totalDeduct);
+
+ // खुद पाउने रकम
+ put('pNetM',monthlyNet);
+ put('pNetT',totalNet);
+}
+
+/* फाराम रिसेट */
+function resetForm(){
+ document.querySelectorAll('input').forEach(x=>{
+  if(x.type==='checkbox'){
+   x.checked=(x.id==='citLife400');
+  }else if(x.id==='months'){
+   x.value=1;
+  }else if(x.id==='pfRate'){
+   x.value=10;
+  }else if(x.id==='insurance'){
+   x.value=400;
+  }else{
+   x.value=0;
+  }
+ });
+
+ $('pfPreset').value='10';
+ $('sector').value='';
+ $('class').innerHTML='<option value="">श्रेणी छान्नुहोस्</option>';
+ $('level').innerHTML='<option value="">तह छान्नुहोस्</option>';
+ $('rowInfo').textContent='';
+ resetGradeSelect();
+ calculate();
+}
+
+/* इनपुट परिवर्तन हुँदा पुनः गणना */
+document.querySelectorAll('input,select').forEach(el=>{
+ if(![
+  'citLife400','incentive10','festivalAllowance','fiscal',
+  'sector','class','level','pfPreset','pfRate'
+ ].includes(el.id)){
+  el.addEventListener('input',calculate);
+  el.addEventListener('change',calculate);
+ }
+});
+
+loadData();
+
+</script>
+
+</body>
+</html>
