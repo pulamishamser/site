@@ -2,7 +2,56 @@
 <!DOCTYPE html>
 <html lang="ne">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta property="og:url" content="https://shamser.info.np/Salary%20Calculator.html" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="नेपाल कर्मचारी तलब क्याल्कुलेटर — Salary Calculator" />
+<meta name="description" content="नेपालका निजामती, शिक्षक तथा सरकारी कर्मचारीहरूको तलब, ग्रेड, भत्ता र कट्टी सजिलै गणना गर्नुहोस्।" />
+<meta property="og:description" content="नेपालका निजामती, शिक्षक तथा सरकारी कर्मचारीहरूको तलब, ग्रेड, भत्ता र कट्टी सजिलै गणना गर्नुहोस्।" />
+<meta property="og:image" content="https://shamser.info.np/HomePage/Salary%20Calculator.webp" />
+<link href="https://use.fontawesome.com/releases/v5.0.13/css/all.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<title>नेपाल कर्मचारी तलब क्याल्कुलेटर — Salary Calculator</title><style>
+  .share-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 18px 0 14px;
+  }
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: none;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.15s ease;
+  }
+  .share-btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+    color: #fff;
+  }
+  .share-wa { background: #25D366; }
+  .share-fb { background: #1877F2; }
+  .share-tg { background: #0088cc; }
+  .share-tw { background: #0f1419; }
+  .share-cp { background: #475569; }
+  .footer {
+    text-align: center;
+    padding: 16px 10px;
+    font-size: 13px;
+    color: #475569;
+  }
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>तलब क्याल्कुलेटर</title>
 
@@ -196,7 +245,23 @@ select:disabled{background:#f1f5f9;color:#94a3b8}
  <h1>Salary Calculator</h1>
  <p id="headerSubtitle">आर्थिक वर्ष २०८३/८४ — नेपाल सकार अर्थमन्त्रालयको आधिकारिक तलबमानअनुसार गणना</p>
 </header>
-
+<div class="share-box" aria-label="सेयर गर्नुहोस्">
+  <a id="shareWhatsApp" class="share-btn share-wa" target="_blank" rel="noopener noreferrer">
+    <i class="fab fa-whatsapp"></i> WhatsApp
+  </a>
+  <a id="shareFacebook" class="share-btn share-fb" target="_blank" rel="noopener noreferrer">
+    <i class="fab fa-facebook-f"></i> Facebook
+  </a>
+  <a id="shareTelegram" class="share-btn share-tg" target="_blank" rel="noopener noreferrer">
+    <i class="fab fa-telegram-plane"></i> Telegram
+  </a>
+  <a id="shareTwitter" class="share-btn share-tw" target="_blank" rel="noopener noreferrer">
+    <i class="fab fa-twitter"></i> X / Twitter
+  </a>
+  <button type="button" id="copyShareLink" class="share-btn share-cp" onclick="copyCalculatorLink()">
+    <i class="fas fa-link"></i> <span id="copyLinkText">लिङ्क कपी गर्नुहोस्</span>
+  </button>
+</div>
 <main class="wrap">
 
 <!-- १. कर्मचारी विवरण -->
@@ -1146,6 +1211,66 @@ document.querySelectorAll('input,select').forEach(el=>{
 
 loadData();
 
+
+
+
+
+
+
+ (function initSalaryShare() {
+  const defaultUrl = 'https://shamser.info.np/Salary%20Calculator.html';
+
+  function getShareUrl() {
+    const loc = window.location.href;
+    return loc.startsWith('http') ? loc : defaultUrl;
+  }
+
+  function getShareText() {
+    const baseText = 'नेपाल कर्मचारी तलब क्याल्कुलेटर (Salary Calculator) — तलब, ग्रेड, भत्ता र कट्टी सजिलै गणना गर्नुहोस्।';
+    // यदि पेजमा खुद तलब वा कुल तलबको भ्यालु देखिएको छ भने सँगै जोड्ने
+    const netEl = document.getElementById('pNetSalary') || document.getElementById('netSalary');
+    const netVal = netEl ? netEl.textContent.trim() : '';
+    if (netVal && netVal !== '0' && netVal !== 'रु. ०') {
+      return `${baseText}\nअनुमानित खुद तलब: ${netVal}`;
+    }
+    return baseText;
+  }
+
+  function updateShareLinks() {
+    const url = encodeURIComponent(getShareUrl());
+    const text = encodeURIComponent(getShareText());
+
+    const wa = document.getElementById('shareWhatsApp');
+    const fb = document.getElementById('shareFacebook');
+    const tg = document.getElementById('shareTelegram');
+    const tw = document.getElementById('shareTwitter');
+
+    if (wa) wa.href = `https://api.whatsapp.com/send?text=${text}%20${url}`;
+    if (fb) fb.href = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
+    if (tg) tg.href = `https://t.me/share/url?url=${url}&text=${text}`;
+    if (tw) tw.href = `https://twitter.com/intent/tweet?text=${text}&url=${url}`;
+  }
+
+  window.copyCalculatorLink = async function () {
+    const shareDataText = `${getShareText()}\n${getShareUrl()}`;
+    const label = document.getElementById('copyLinkText');
+    try {
+      await navigator.clipboard.writeText(shareDataText);
+      if (label) {
+        const prev = label.textContent;
+        label.textContent = 'कपी भयो!';
+        setTimeout(() => { label.textContent = prev; }, 2000);
+      }
+    } catch (e) {
+      prompt('यो लिङ्क कपी गर्नुहोस्:', shareDataText);
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', updateShareLinks);
+  // गणना गर्दा लिङ्क/टेक्स्ट स्वतः अपडेट होस् भन्नका लागि
+  document.addEventListener('click', () => setTimeout(updateShareLinks, 100));
+  document.addEventListener('change', () => setTimeout(updateShareLinks, 100));
+})();
 </script>
 
 </body>
