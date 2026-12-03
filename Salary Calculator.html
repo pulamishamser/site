@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:url" content="https://shamser.info.np/Salary%20Calculator.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="नेपाल सरकारी तलब क्याल्कुलेटर २०८३/८४">
+<meta property="og:title" content="सरकारी तलब क्याल्कुलेटर २०८३/८४">
 <meta name="description" content="निजामती सेवा, नेपाली सेना, नेपाल प्रहरी, सशस्त्र प्रहरी बल, स्वास्थ्य सेवा, संसद सेवा, शिक्षक तथा प्रदेश र स्थानीय तहका कर्मचारीको तलब गणना।">
 <meta property="og:description" content="सरकारी कर्मचारीको तलब, ग्रेड, भत्ता, कट्टी, पेश्की तथा खुद तलब गणना गर्नुहोस्।">
 <meta property="og:image" content="https://shamser.info.np/HomePage/Salary%20Calculator.webp">
@@ -126,14 +126,26 @@ header p{margin:8px auto 0;max-width:1000px;color:#e2efff;font-size:13px;line-he
 </div>
 <p class="hint">सरकारबाट थपिने र कर्मचारीको तलबबाट कट्टी हुने रकम छुट्टाछुट्टै देखाइन्छ। पेश्की कटौती कर्मचारीको तलबबाट हुने कट्टीमा समावेश हुन्छ।</p>
 </section>
-<section class="panel" id="resultPanel"><h2>४. तलब गणनाको नतिजा (पेरोल सिट)</h2>
+<section class="panel" id="taxPanel"><h2>४. वार्षिक आयकर विवरण</h2>
+<div class="money-grid">
+ <div class="field"><label for="taxDeductionAnnual">वार्षिक कर छुटयोग्य योगदान / कट्टी (रु.)</label><input id="taxDeductionAnnual" type="number" min="0" value="0"><div class="hint">कानुनअनुसार करयोग्य आयबाट घटाउन मिल्ने प्रमाणित वार्षिक रकम मात्र राख्नुहोस्। लागू नहुने भए ० राख्नुहोस्।</div></div>
+</div>
+<div class="checks"><label><input id="socialTaxExempt" type="checkbox"> १% सामाजिक सुरक्षा कर लागू हुन्छ</label></div>
+<p class="hint">१% सामाजिक सुरक्षा कर लाग्ने अवस्थामा मात्र यो विकल्पमा टिक लगाउनुहोस्।</p>
+<p class="note">आयकर वार्षिक अनुमानित करयोग्य आम्दानी र TaxRules शिटको दरका आधारमा गणना हुन्छ। मासिक कर = वार्षिक कर ÷ १२।</p><p id="taxStatus" class="hint status"></p>
+</section>
+<section class="panel" id="resultPanel"><h2>५. तलब गणनाको नतिजा (पेरोल सिट)</h2>
 <div class="summary">
  <div class="stat"><small>एक महिनाको कुल पारिश्रमिक (सरकारी अंशसहित)</small><strong id="monthlyGross">रु. ०.००</strong></div>
  <div class="stat"><small>एक महिनाको जम्मा कट्टी (दुवै अंश)</small><strong id="monthlyDeduct">रु. ०.००</strong></div>
- <div class="stat net"><small>एक महिनाको खुद पाउने रकम</small><strong id="monthlyNet">रु. ०.००</strong></div>
+ <div class="stat"><small>एक महिनाको खुद रकम (कर कट्टीअघि)</small><strong id="monthlyNet">रु. ०.००</strong></div>
+ <div class="stat"><small>एक महिनाको आयकर कट्टी</small><strong id="monthlyTax">रु. ०.००</strong></div>
+ <div class="stat net"><small>एक महिनाको खुद पाउने रकम (कर कट्टीपछि)</small><strong id="monthlyNetAfterTax">रु. ०.००</strong></div>
  <div class="stat"><small>छानिएका महिनाको कुल पारिश्रमिक</small><strong id="totalGross">रु. ०.००</strong></div>
  <div class="stat"><small>छानिएका महिनाको जम्मा कट्टी</small><strong id="totalDeduct">रु. ०.००</strong></div>
- <div class="stat net"><small>छानिएका महिनाको खुद पाउने रकम</small><strong id="totalNet">रु. ०.००</strong></div>
+ <div class="stat"><small>छानिएका महिनाको खुद रकम (कर कट्टीअघि)</small><strong id="totalNet">रु. ०.००</strong></div>
+ <div class="stat"><small>छानिएका महिनाको आयकर कट्टी</small><strong id="totalTax">रु. ०.००</strong></div>
+ <div class="stat net"><small>छानिएका महिनाको खुद पाउने रकम (कर कट्टीपछि)</small><strong id="totalNetAfterTax">रु. ०.००</strong></div>
 </div>
 <div class="payroll-wrap"><table class="payroll-table"><thead>
 <tr><th rowspan="2">विवरण</th><th colspan="2">पाउने</th><th colspan="2">कट्टी विवरण</th><th colspan="2">कट्टी गरी पाउने खुद रकम</th></tr>
@@ -160,10 +172,14 @@ header p{margin:8px auto 0;max-width:1000px;color:#e2efff;font-size:13px;line-he
 <tr class="total-row"><td>जम्मा मासिक कट्टी (सरकार + कर्मचारी दुवै अंश)</td><td>—</td><td>—</td><td colspan="2" class="amount" id="pAllDeductM"></td><td>—</td><td>—</td></tr>
 <tr class="total-row"><td>छानिएका महिनाको जम्मा कट्टी (दुवै अंश)</td><td>—</td><td>—</td><td colspan="2" class="amount" id="pAllDeductT"></td><td>—</td><td>—</td></tr>
 <tr class="net-row"><td>कट्टी गरी पाउने खुद रकम</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="amount" id="pNetM"></td><td class="amount" id="pNetT"></td></tr>
+<tr><td>अनुमानित वार्षिक करयोग्य आम्दानी</td><td colspan="2" class="amount" id="pAnnualTaxable"></td><td colspan="4">वार्षिक अनुमान</td></tr>
+<tr><td>अनुमानित वार्षिक आयकर (सामाजिक सुरक्षा करसहित)</td><td colspan="2" class="amount" id="pAnnualTax"></td><td colspan="4">TaxRules शिटअनुसार</td></tr>
+<tr><td>मासिक आयकर कट्टी</td><td>—</td><td>—</td><td>—</td><td class="amount" id="pTaxM"></td><td>—</td><td>—</td></tr>
+<tr class="net-row"><td>आयकर कट्टीपछिको खुद पाउने रकम</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="amount" id="pNetAfterTaxM"></td><td class="amount" id="pNetAfterTaxT"></td></tr>
 <tr class="total-row"><td>छानिएका महिनाको जम्मा सरकारी थप</td><td>—</td><td>—</td><td class="amount" id="pGovTotalT"></td><td>—</td><td>—</td><td>—</td></tr>
 <tr class="total-row"><td>छानिएका महिनाको जम्मा कर्मचारी कट्टी</td><td>—</td><td>—</td><td>—</td><td class="amount" id="pDeductT"></td><td>—</td><td>—</td></tr>
 </tbody></table></div>
-<p class="note payroll-footnote">नोट: कुल पारिश्रमिकमा सरकारी कोष अंशसमेत देखाइएको छ। सरकारी अंश र कर्मचारीको अंश दुवै जम्मा कट्टीमा समावेश गरी खुद नगद रकम निकालिएको छ। पेश्की कटौती कर्मचारीको कट्टीमा समावेश हुन्छ।</p>
+<p class="note payroll-footnote">नोट: कुल पारिश्रमिकमा सरकारी कोष अंशसमेत देखाइएको छ। सरकारी अंश र कर्मचारीको अंश दुवै जम्मा कट्टीमा समावेश गरी खुद नगद रकम निकालिएको छ। पेश्की कटौती कर्मचारीको कट्टीमा समावेश हुन्छ। आयकर छुट्टै कर्मचारी कट्टी हो र कर कट्टीपछिको खुद रकममा घटाइएको छ।</p>
 <div class="actions"><button class="primary" type="button" onclick="downloadPDF()"><i class="fas fa-file-pdf"></i> PDF डाउनलोड गर्नुहोस्</button><button class="secondary" type="button" onclick="resetForm()">रिसेट गर्नुहोस्</button></div>
 </section>
 <footer>© 2025–2026 <a href="https://shamser.info.np" target="_blank" rel="noopener">shamser.info.np</a> Government Salary Calculator Developed by shamser.info.np </footer>
@@ -191,7 +207,7 @@ header p{margin:8px auto 0;max-width:1000px;color:#e2efff;font-size:13px;line-he
 <script>
 // हाल प्रयोग भइरहेको Google Apps Script API endpoint कायम गरिएको छ।
 const API_URL='https://script.google.com/macros/s/AKfycbx0C6WQ_lKguRGl6OjUMLWBq_CvnQPM9P4M0ykx0DM76MFB29uccSLQ8hBweCwQgqvP/exec';
-const $=id=>document.getElementById(id);let salaryData=[],allowanceData=[],deductionData=[];
+const $=id=>document.getElementById(id);let salaryData=[],allowanceData=[],deductionData=[],taxRulesData=[];
 function toEn(v){if(v===null||v===undefined||v==='')return 0;const m={'०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'};let s=String(v).replace(/[०-९]/g,d=>m[d]).replace(/[^\d.\-]/g,'');let x=parseFloat(s);return Number.isFinite(x)?x:0}
 function toNe(v){const m={'0':'०','1':'१','2':'२','3':'३','4':'४','5':'५','6':'६','7':'७','8':'८','9':'९'};return String(v).replace(/[0-9]/g,d=>m[d])}
 function pickVal(r,keys){for(const k of keys)if(r[k]!==undefined&&r[k]!==null&&String(r[k]).trim()!=='')return r[k];return ''}
@@ -208,9 +224,38 @@ function getRateFromSheet(parts,fallback){let r=allowanceData.find(x=>parts.some
 function getIncentiveRate(){return getRateFromSheet(['प्रोत्साहन'],0.10)}
 function getFestivalRate(){return getRateFromSheet(['चाडपर्व','पर्व'],1)}
 function applyAllowanceLabels(){let rate=getIncentiveRate(),cb=$('incentive10'),checked=cb.checked;cb.parentElement.innerHTML='<input id="incentive10" type="checkbox"> सुरु तलबमानको '+(rate*100).toLocaleString('ne-NP')+'% प्रोत्साहन भत्ता स्वतः गणना गर्ने';$('incentive10').checked=checked;$('incentive10').addEventListener('change',calculate);let fr=getFestivalRate(),fc=$('festivalAllowance'),fchecked=fc.checked;fc.parentElement.innerHTML='<input id="festivalAllowance" type="checkbox"> चाडपर्व खर्च समावेश गर्ने (तलबमान + ग्रेडको '+(fr*100).toLocaleString('ne-NP')+'%)';$('festivalAllowance').checked=fchecked;$('festivalAllowance').addEventListener('change',calculate)}
-async function loadData(){setStatus('Google Sheets बाट डाटा लोड हुँदैछ...','loading');try{let u=API_URL+(API_URL.includes('?')?'&':'?')+'action=all';let res=await fetch(u,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);let j=await res.json();if(!j.ok)throw Error(j.error||'API त्रुटि');salaryData=(j.salary||[]).map((r,i)=>({...r,_idx:i}));allowanceData=j.allowance||[];deductionData=j.deduction||[];if(!salaryData.length)throw Error('SalaryRates शीटमा डाटा भेटिएन');populateSectors();applyAllowanceLabels();calculate();setStatus('डाटा सफलतापूर्वक लोड भयो — '+salaryData.length+' वटा तलब दर भेटिए।','ok')}catch(e){console.error(e);setStatus('डाटा लोड हुन सकेन: '+e.message,'error');calculate()}}
+async function loadData(){setStatus('Google Sheets बाट डाटा लोड हुँदैछ...','loading');try{let u=API_URL+(API_URL.includes('?')?'&':'?')+'action=all';let res=await fetch(u,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);let j=await res.json();if(!j.ok)throw Error(j.error||'API त्रुटि');salaryData=(j.salary||[]).map((r,i)=>({...r,_idx:i}));allowanceData=j.allowance||[];deductionData=j.deduction||[];taxRulesData=j.tax||[];if(!salaryData.length)throw Error('SalaryRates शीटमा डाटा भेटिएन');populateSectors();applyAllowanceLabels();calculate();setStatus('डाटा सफलतापूर्वक लोड भयो — '+salaryData.length+' वटा तलब दर र '+taxRulesData.length+' कर नियम भेटिए।','ok')}catch(e){console.error(e);setStatus('डाटा लोड हुन सकेन: '+e.message,'error');calculate()}}
 $('sector').addEventListener('change',()=>{ $('class').value='';$('level').value='';populateClasses();calculate()});$('class').addEventListener('change',()=>{populateLevels();calculate()});$('level').addEventListener('change',()=>{if(!$('level').value){$('basic').value=0;$('gradeRate').value=0;$('rowInfo').textContent='';resetGrade();calculate();return}let r=salaryData.find(x=>x._idx===Number($('level').value));if(!r)return;let b=toEn(pickVal(r,['आधारभूत तलब','आधारभूत मासिक तलब'])),g=toEn(pickVal(r,['ग्रेड दर','एक ग्रेडको रकम'])),max=Math.max(0,Math.floor(toEn(pickVal(r,['ग्रेड संख्या','अधिकतम ग्रेड']))));$('basic').value=b;$('gradeRate').value=g;$('grade').innerHTML='';for(let i=0;i<=max;i++)$('grade').add(new Option(i.toLocaleString('ne-NP'),i));$('grade').value=0;$('rowInfo').textContent=pickVal(r,['कैफियत'])?'विवरण: '+pickVal(r,['कैफियत']):'';calculate()});
 $('pfPreset').addEventListener('change',()=>{let v=$('pfPreset').value;if(v==='10'||v==='6'){$('pfRate').value=v;$('govPfRate').value=v}calculate()});$('pfRate').addEventListener('input',()=>{let v=Number($('pfRate').value);$('pfPreset').value=v===10?'10':v===6?'6':'custom';calculate()});
+function taxNum(v){return toEn(v)}
+function fiscalDigits(v){return String(v||'').replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d)).replace(/\s/g,'')}
+function getTaxRules(type){
+ const fy=fiscalDigits($('fiscal').value||'२०८३/८४');
+ return taxRulesData.filter(r=>{
+  const rfy=fiscalDigits(pickVal(r,['आर्थिक वर्ष','आर्थिकबर्ष','Fiscal Year']));
+  const rt=String(pickVal(r,['करको प्रकार','कर प्रकार','Tax Type'])||'').trim();
+  return (!rfy||rfy===fy) && rt===type;
+ }).sort((a,b)=>taxNum(pickVal(a,['क्रम','क्रम संख्या','क्रमसङ्ख्या']))-taxNum(pickVal(b,['क्रम','क्रम संख्या','क्रमसङ्ख्या'])));
+}
+function calcProgressiveTax(income,rows){
+ let total=0;
+ rows.forEach(r=>{
+  const min=taxNum(pickVal(r,['न्यूनतम वार्षिक करयोग्य आय','न्यूनतम करयोग्य आय','न्यूनतम आय']));
+  const rawMax=taxNum(pickVal(r,['अधिकतम वार्षिक करयोग्य आय','अधिकतम करयोग्य आय','अधिकतम आय']));
+  const max=rawMax>0?rawMax:Infinity;
+  const rate=taxNum(pickVal(r,['करको दर (%)','दर (%)','कर दर','दर']))/100;
+  if(rate>0 && income>min){const taxable=Math.max(0,Math.min(income,max)-min);total+=taxable*rate;}
+ });
+ return total;
+}
+function calculateTax(annualTaxable){
+ const socialTaxApplies=$('socialTaxExempt').checked;
+ const socialRows=getTaxRules('सामाजिक सुरक्षा कर');
+ const incomeRows=getTaxRules('आयकर');
+ const socialTax=socialTaxApplies?calcProgressiveTax(annualTaxable,socialRows):0;
+ const incomeTax=calcProgressiveTax(annualTaxable,incomeRows);
+ return {socialTax,incomeTax,total:socialTax+incomeTax,hasRules:socialRows.length>0&&incomeRows.length>0};
+}
 function calculate(){updatePrint();let basic=n('basic'),gradeAmt=n('gradeRate')*n('grade'),salary=basic+gradeAmt;
  // PDF मा उल्लेखित आधार: प्रोत्साहन भत्ता सुरु आधारभूत तलबमानको प्रतिशत; ग्रेड समावेश हुँदैन।
  let incentive=$('incentive10').checked?basic*getIncentiveRate():0;
@@ -219,9 +264,14 @@ function calculate(){updatePrint();let basic=n('basic'),gradeAmt=n('gradeRate')*
  let pf=salary*n('pfRate')/100,cit=n('cit'),ins=n('insurance'),advance=n('advance'),od=n('otherDeduct');let empDed=pf+cit+ins+advance+od;
  let govPF=salary*n('govPfRate')/100,govIns=n('govInsurance'),govTotal=govPF+govIns;
  let gross=regular+govTotal,deduct=govTotal+empDed,net=gross-deduct,months=Math.max(1,Math.min(12,Math.floor(n('months')||1)));
- let totalGross=gross*months+annual,totalDeduct=deduct*months,totalNet=net*months+annual;
- [['monthlyGross',gross],['monthlyDeduct',deduct],['monthlyNet',net],['totalGross',totalGross],['totalDeduct',totalDeduct],['totalNet',totalNet],['pBasicM',basic],['pBasicT',basic*months],['pGradeM',gradeAmt],['pGradeT',gradeAmt*months],['pAdminM',admin],['pAdminT',admin*months],['pIncentiveM',incentive],['pIncentiveT',incentive*months],['pCostLivingM',cost],['pCostLivingT',cost*months],['pRemoteM',remote],['pRemoteT',remote*months],['pFestivalT',festival],['pClothingT',clothing],['pOtherM',other],['pOtherT',other*months],['pGrossM',gross],['pGrossT',totalGross],['pPFDeductM',pf],['pCITM',cit],['pGovInsM',govIns],['pInsDeductM',ins],['pAdvanceM',advance],['pOtherDeductM',od],['pGovTotalM',govTotal],['pGovTotalT',govTotal*months],['pDeductM',empDed],['pDeductT',empDed*months],['pAllDeductM',deduct],['pAllDeductT',totalDeduct],['pNetM',net],['pNetT',totalNet]].forEach(([id,v])=>put(id,v));}
-function resetForm(){document.querySelectorAll('input').forEach(x=>{if(x.type==='checkbox')x.checked=false;else if(x.id==='months')x.value=1;else if(['pfRate','govPfRate'].includes(x.id))x.value=10;else if(['insurance','govInsurance'].includes(x.id))x.value=400;else if(x.id==='costLiving')x.value=5000;else x.value=0});$('pfPreset').value='10';$('sector').value='';$('class').innerHTML='<option value="">पहिले सेवा / क्षेत्र छान्नुहोस्</option>';$('class').disabled=true;$('level').innerHTML='<option value="">पहिले श्रेणी छान्नुहोस्</option>';$('level').disabled=true;$('rowInfo').textContent='';resetGrade();calculate()}
+ // वार्षिक कर अनुमान: नियमित मासिक कुल पारिश्रमिक × १२ + वार्षिक सुविधा - प्रयोगकर्ताले दिएको योग्य वार्षिक कर छुट।
+ let annualTaxable=Math.max(0,gross*12+annual-n('taxDeductionAnnual'));
+ let tax=calculateTax(annualTaxable),annualTax=tax.total,monthlyTax=annualTax/12;
+ if($('taxStatus')){ $('taxStatus').textContent=tax.hasRules?'TaxRules बाट आयकर तथा सामाजिक सुरक्षा करका दर पढियो।':'TaxRules शिटमा आयकर र सामाजिक सुरक्षा कर दुवैका नियम भेटिएनन्; कर गणना ० देखाइएको छ।'; $('taxStatus').className='hint status '+(tax.hasRules?'ok':'error'); }
+ let netAfterTax=net-monthlyTax;
+ let totalGross=gross*months+annual,totalDeduct=deduct*months,totalNet=net*months+annual,totalTax=monthlyTax*months,totalNetAfterTax=totalNet-totalTax;
+ [['monthlyGross',gross],['monthlyDeduct',deduct],['monthlyNet',net],['monthlyTax',monthlyTax],['monthlyNetAfterTax',netAfterTax],['totalGross',totalGross],['totalDeduct',totalDeduct],['totalNet',totalNet],['totalTax',totalTax],['totalNetAfterTax',totalNetAfterTax],['pBasicM',basic],['pBasicT',basic*months],['pGradeM',gradeAmt],['pGradeT',gradeAmt*months],['pAdminM',admin],['pAdminT',admin*months],['pIncentiveM',incentive],['pIncentiveT',incentive*months],['pCostLivingM',cost],['pCostLivingT',cost*months],['pRemoteM',remote],['pRemoteT',remote*months],['pFestivalT',festival],['pClothingT',clothing],['pOtherM',other],['pOtherT',other*months],['pGrossM',gross],['pGrossT',totalGross],['pPFDeductM',pf],['pCITM',cit],['pGovInsM',govIns],['pInsDeductM',ins],['pAdvanceM',advance],['pOtherDeductM',od],['pGovTotalM',govTotal],['pGovTotalT',govTotal*months],['pDeductM',empDed],['pDeductT',empDed*months],['pAllDeductM',deduct],['pAllDeductT',totalDeduct],['pNetM',net],['pNetT',totalNet],['pAnnualTaxable',annualTaxable],['pAnnualTax',annualTax],['pTaxM',monthlyTax],['pNetAfterTaxM',netAfterTax],['pNetAfterTaxT',totalNetAfterTax]].forEach(([id,v])=>put(id,v));}
+function resetForm(){document.querySelectorAll('input').forEach(x=>{if(x.type==='checkbox')x.checked=false;else if(x.id==='months')x.value=1;else if(['pfRate','govPfRate'].includes(x.id))x.value=10;else if(['insurance','govInsurance'].includes(x.id))x.value=400;else if(x.id==='costLiving')x.value=5000;else x.value=0});$('pfPreset').value='10';$('taxDeductionAnnual').value=0;$('socialTaxExempt').checked=false;$('sector').value='';$('class').innerHTML='<option value="">पहिले सेवा / क्षेत्र छान्नुहोस्</option>';$('class').disabled=true;$('level').innerHTML='<option value="">पहिले श्रेणी छान्नुहोस्</option>';$('level').disabled=true;$('rowInfo').textContent='';resetGrade();calculate()}
 document.querySelectorAll('input,select').forEach(el=>{if(!['sector','class','level','pfPreset','pfRate','govPfRate','incentive10','festivalAllowance'].includes(el.id)){el.addEventListener('input',calculate);el.addEventListener('change',calculate)}});
 async function downloadPDF(){
  if(typeof html2pdf==='undefined'){
