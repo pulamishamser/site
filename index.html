@@ -19,6 +19,22 @@
 </head>
 
 
+<!-- Load Facebook SDK for JavaScript -->
+<div id="fb-root"></div>
+<script>(function(d, s, id) {
+var js, fjs = d.getElementsByTagName(s)[0];
+if (d.getElementById(id)) return;
+js = d.createElement(s); js.id = id;
+js.src = "https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v3.0";
+fjs.parentNode.insertBefore(js, fjs);
+}(document, 'script', 'facebook-jssdk'));</script>
+
+
+
+
+
+
+	
  <!--Follow social button show
 <script type='text/javascript' src='https://platform-api.sharethis.com/js/sharethis.js#property=618f78d6f2438b001a7e8872&product=image-share-buttons' async='async'></script> -->
 
@@ -1146,7 +1162,7 @@ html, body { margin: 0 !important; padding: 0 !important; width: 100%; overflow-
   </a>
 -------->
 
-
+<!---
 <a
   class="share-btn"
   href="#"
@@ -1156,10 +1172,14 @@ html, body { margin: 0 !important; padding: 0 !important; width: 100%; overflow-
 
   <i class="fab fa-facebook-f"></i>
   Share on Facebook
-
 </a>
+-------->
 
-
+<!-- Your share button code -->
+<div class="fb-share-button"
+data-href="https://www.your-domain.com/your-page.html"
+data-layout="button_count">
+</div>
 
 	
 
