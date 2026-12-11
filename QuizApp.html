@@ -8,13 +8,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<meta name="description" content=" सामान्य ज्ञान क्विज ">
+<meta name="description" content="िद्यालय स्तरीय हाजिरी जवाफ प्रतियोगितात्मक प्रश्नोत्तर ।यसमा Team A (बिजोर) र Team B (जोर) बीच प्रतिस्पर्धात्मक ज्ञागर्न सकिने ">
 <meta name="theme-color" content="#123f67">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ne_NP">
 <meta property="og:site_name" content="QuizApp">
 <meta property="og:title" content=" क्विज">
-<meta property="og:description" content="Team A (बिजोर) र Team B (जोर) बीच प्रतिस्पर्धात्मक ज्ञान परीक्षण।">
+<meta property="og:description" content="विद्यालय स्तरीय हाजिरी जवाफ प्रतियोगितात्मक प्रश्नोत्तर ।यसमा Team A (बिजोर) र Team B (जोर) बीच प्रतिस्पर्धात्मक ज्ञागर्न सकिने">
 <meta property="og:url" content="	https://shamser.info.np/QuizApp.html">
 <meta property="og:image" content="https://shamser.info.np/SitePage/AI%20img/shamser_info_np.jpeg">
 <meta name="twitter:card" content="summary_large_image">
@@ -365,7 +365,7 @@ table.sheet-table th {
 <section class="hero">
   <div>
     <span class="eyebrow"><i class="fa-solid fa-brain"></i> ज्ञान परीक्षण</span>
-    <h2>विद्यालयस्तरी हाजिरीजवाफको लागि</h2>
+    <h2> विद्यालय स्तरीय हाजिरी प्रतियोगितात्मक प्रश्नोत्तर ि</h2>
     <p>Team A (बिजोर) र Team B (जोर) बीच प्रतिस्पर्धात्मक ज्ञान परीक्षण</p>
   </div>
 </section>
@@ -423,7 +423,7 @@ table.sheet-table th {
     <li><strong>समय सीमा:</strong> प्रत्येक प्रश्नको लागि ६० सेकेन्डको समय हुन्छ। समय सकिएमा उक्त प्रश्न पास हुँदैन।</li>
     <li><strong>अंक:</strong> सही उत्तरमा सम्बन्धित टोलीले १ अंक पाउँछ। गलत वा समय सकिएमा अंक पाइँदैन।</li>
     <li><strong>विधा:</strong> कुनै पनि विषय छानेर खेल्न सकिन्छ वा "सबै विषय" छानेर सबै प्रश्नहरू खेल्न सकिन्छ।</li>
-    <li><strong>Admin Panel:</strong> नयाँ प्रश्न थप्न, सम्पादन गर्न वा मेटाउन Admin Panel प्रयोग गर्नुहोस्।</li>
+   <!------ <li><strong>Admin Panel:</strong> नयाँ प्रश्न थप्न, सम्पादन गर्न वा मेटाउन Admin Panel प्रयोग गर्नुहोस्।</li>---------->
   </ul>
   <div class="quote">
     सुझाव: खेल सुरु गर्नु अघि माथिको विषय छनोट (Category Filter) बाट आफूलाई मन पर्ने विषय छान्नुहोस्।
@@ -599,14 +599,14 @@ table.sheet-table th {
       })
       .catch(() => {
         document.getElementById("loadingBox").innerHTML =
-          "<span style='color:red;'>डेटा लोड हुन सकेन। Apps Script URL जाँच गर्नुहोस्।</span>";
+          "<span style='color:red;'>डेटा लोड हुन सकेन। जाँच गर्नुहोस्।</span>";
       });
   }
 
   function populateCategories() {
     const select = document.getElementById("categoryFilter");
     const currentVal = select.value;
-    select.innerHTML = `<option value="ALL">सबै विषय (All Categories)</option>`;
+    select.innerHTML = `<option value="ALL">All Categories</option>`;
     const cats = [...new Set(allQuestions.map(q => q.category).filter(c => c !== ""))];
     cats.forEach(cat => {
       const opt = document.createElement("option");
@@ -894,7 +894,7 @@ table.sheet-table th {
     .then(res => res.json())
     .then(data => {
       btn.disabled = false;
-      btn.textContent = "🚀 भरिएका प्रश्न Sheet मा पठाउनुहोस्";
+      btn.textContent = "🚀 भरिएका प्रश्न database मा पठाउनुहोस्";
       if (data.status === "success") {
         status.style.color = "#16a34a";
         status.textContent = "✅ " + data.message;
