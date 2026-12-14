@@ -648,33 +648,23 @@ table.sheet-table th { position: sticky; top: 0; background: #e2e8f0; z-index: 2
 </section>
 
 
-
 <div style="max-width:1050px; margin:14px auto 0; padding:0 20px; text-align:right;">
-  <button type="button" onclick="shareQuizPage()"
+  <button type="button" onclick="shareOnFacebook()"
     style="display:inline-flex; align-items:center; gap:8px; background:#1877F2; color:#fff; border:none; border-radius:8px; padding:9px 16px; font-weight:700; font-size:14px; cursor:pointer;">
-    <i class="fa-solid fa-share-nodes"></i> शेयर गर्नुहोस्
+    <i class="fab fa-facebook-f"></i> Facebook मा शेयर गर्नुहोस्
   </button>
 </div>
 
 <script>
-  function shareQuizPage() {
-    const shareUrl = window.location.href;
-    const shareTitle = document.title;
-    if (navigator.share) {
-      navigator.share({ title: shareTitle, url: shareUrl }).catch(() => {});
-    } else {
-      window.open(
-        "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl),
-        "_blank",
-        "noopener,noreferrer"
-      );
-    }
+  function shareOnFacebook() {
+    const shareUrl = encodeURIComponent(window.location.href);
+    window.open(
+      "https://www.facebook.com/sharer/sharer.php?u=" + shareUrl,
+      "facebook-share-dialog",
+      "width=626,height=436,noopener,noreferrer"
+    );
   }
 </script>
-
-
-
-
 
 
 
