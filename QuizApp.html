@@ -626,6 +626,19 @@ table.sheet-table th { position: sticky; top: 0; background: #e2e8f0; z-index: 2
   </nav>
 </div>
 
+
+
+
+
+
+
+
+
+
+
+
+
+  
 <section class="hero">
   <div>
     <span class="eyebrow"><i class="fa-solid fa-brain"></i> हाजिरी जवाफ : ज्ञान परीक्षण</span>
@@ -634,6 +647,38 @@ table.sheet-table th { position: sticky; top: 0; background: #e2e8f0; z-index: 2
   </div>
 </section>
 
+
+
+<div style="max-width:1050px; margin:14px auto 0; padding:0 20px; text-align:right;">
+  <button type="button" onclick="shareQuizPage()"
+    style="display:inline-flex; align-items:center; gap:8px; background:#1877F2; color:#fff; border:none; border-radius:8px; padding:9px 16px; font-weight:700; font-size:14px; cursor:pointer;">
+    <i class="fa-solid fa-share-nodes"></i> शेयर गर्नुहोस्
+  </button>
+</div>
+
+<script>
+  function shareQuizPage() {
+    const shareUrl = window.location.href;
+    const shareTitle = document.title;
+    if (navigator.share) {
+      navigator.share({ title: shareTitle, url: shareUrl }).catch(() => {});
+    } else {
+      window.open(
+        "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl),
+        "_blank",
+        "noopener,noreferrer"
+      );
+    }
+  }
+</script>
+
+
+
+
+
+
+
+  
 <main>
 
 <section class="quiz-wrapper" id="quiz-section">
