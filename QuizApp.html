@@ -135,9 +135,6 @@ table.sheet-table th,table.sheet-table td{border:1px solid #cbd5e1;padding:5px;f
 table.sheet-table th{position:sticky;top:0;background:#e2e8f0;z-index:2;font-weight:700}
 
 
-
-*/---share---/*
-
 .share-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:12px 18px;background:#f8fafc;border-top:1px solid #e2e8f0}
 .share-label{font-size:13px;font-weight:700;color:#123f67;margin-right:4px}
 .share-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:none;border-radius:8px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;text-decoration:none}
@@ -188,15 +185,7 @@ table.sheet-table th{position:sticky;top:0;background:#e2e8f0;z-index:2;font-wei
     <p>सहभागी समूहहरूले नाम दर्ता गरी पालैपालो प्रश्न छान्दै सीमित समयमा उत्तर दिन सकिने प्रणाली</p>
   </div>
 
-<div class="share-bar">
-  <span class="share-label"><i class="fa-solid fa-share-nodes"></i> सेयर गर्नुहोस्:</span>
-  <button type="button" class="share-btn sh-native" onclick="nativeShareQuiz()"><i class="fa-solid fa-share"></i> Share</button>
-  <a class="share-btn sh-fb" id="shFb" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i> Facebook</a>
-  <a class="share-btn sh-wa" id="shWa" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
-  <a class="share-btn sh-x" id="shX" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i> Twitter</a>
- <!----- <button type="button" class="share-btn sh-copy" onclick="copyQuizLink()"><i class="fa-solid fa-link"></i> Link Copy</button>--------->
-  <span id="copyMsg" style="font-size:12px;font-weight:700;color:#16a34a;"></span>
-</div>  
+
 </section>
 
 <main>
@@ -241,6 +230,24 @@ table.sheet-table th{position:sticky;top:0;background:#e2e8f0;z-index:2;font-wei
     <button class="btn-start-quiz" onclick="beginQuizSession()">🚀 क्विज सुरु गर्नुहोस् (Start)</button>
   </div>
 
+
+
+
+
+<div class="share-bar">
+  <span class="share-label"><i class="fa-solid fa-share-nodes"></i> सेयर गर्नुहोस्:</span>
+  <a class="share-btn sh-fb" id="shFb" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i> Facebook</a>
+  <a class="share-btn sh-wa" id="shWa" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+  <a class="share-btn sh-x" id="shX" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i> Twitter</a>
+</div>
+
+
+
+
+
+
+
+  
   <div class="quiz-body" id="quizArea" style="display:none;">
     <div class="picker-box" id="questionPickerBox">
       <div class="picker-title" id="pickerPrompt">🎯 पालो छान्नुहोस् र प्रश्न नम्बर थिच्नुहोस्</div>
@@ -623,30 +630,12 @@ table.sheet-table th{position:sticky;top:0;background:#e2e8f0;z-index:2;font-wei
 
 
 
-
-
-  const QUIZ_SHARE_URL = "https://shamser.info.np/QuizApp.html";
+const QUIZ_SHARE_URL = "https://shamser.info.np/QuizApp.html";
 const QUIZ_SHARE_TEXT = "QuizApp - विद्यालय स्तरीय हाजिरी जवाफ प्रतियोगितात्मक प्रश्नोत्तर";
 
 document.getElementById("shFb").href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(QUIZ_SHARE_URL);
 document.getElementById("shWa").href = "https://wa.me/?text=" + encodeURIComponent(QUIZ_SHARE_TEXT + " " + QUIZ_SHARE_URL);
 document.getElementById("shX").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(QUIZ_SHARE_TEXT) + "&url=" + encodeURIComponent(QUIZ_SHARE_URL);
-
-function nativeShareQuiz() {
-  if (navigator.share) {
-    navigator.share({ title: QUIZ_SHARE_TEXT, text: QUIZ_SHARE_TEXT, url: QUIZ_SHARE_URL }).catch(() => {});
-  } else {
-    copyQuizLink();
-  }
-}
-
-function copyQuizLink() {
-  navigator.clipboard.writeText(QUIZ_SHARE_URL).then(() => {
-    const m = document.getElementById("copyMsg");
-    m.textContent = "✅ लिंक कपी भयो!";
-    setTimeout(() => { m.textContent = ""; }, 2500);
-  });
-}
 </script>
 </body>
 </html>
