@@ -10,6 +10,30 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <meta name="description" content="विद्यालय स्तरीय हाजिरी जवाफ प्रतियोगितात्मक प्रश्नोत्तर। यसमा सहभागी समूहहरूले नाम दर्ता गरी पालैपालो प्रश्न छान्दै सीमित समयमा उत्तर दिन सकिनेछ।">
 <meta name="theme-color" content="#123f67">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ne_NP">
+<meta property="og:site_name" content="QuizApp">
+<meta property="og:title" content="QuizApp - हाजिरी जवाफ प्रतियोगितात्मक प्रश्नोत्तर">
+<meta property="og:description" content="विद्यालय स्तरीय हाजिरी जवाफ प्रतियोगितात्मक प्रश्नोत्तर। सहभागी समूहहरूले पालैपालो प्रश्न छान्दै सीमित समयमा उत्तर दिन सकिनेछ।">
+<meta property="og:url" content="https://shamser.info.np/QuizApp.html">
+<meta property="og:image" content="https://shamser.info.np/SitePage/personal%20products/QuizApp.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="विद्यालय स्तरीय हाजिरी जवाफ प्रतियोगितात्मक प्रश्नोत्तर">
+<meta name="twitter:description" content="विद्यालय स्तरीय हाजिरी जवाफ प्रतियोगितात्मक प्रश्नोत्तर। सहभागी समूहहरूले पालैपालो प्रश्न छान्दै सीमित समयमा उत्तर दिन सकिनेछ।"> share button chhuteko rahechha. 
+<meta name="twitter:image" content="https://shamser.info.np/SitePage/personal%20products/QuizApp.webp">
+
+
+
+
+
+
+
+
+
+
+  
+
+  
 <style>
 :root{--blue:#123f67;--deep:#0c2d4a;--teal:#176b87;--gold:#e8ad42;--ink:#243447;--muted:#64748b;--bg:#f3f6fa;--line:#e4ebf2;--white:#fff;--shadow:0 8px 28px #123f6710}
 *{box-sizing:border-box}
@@ -109,6 +133,26 @@ input,select{width:100%;padding:7px 9px;border:1px solid #94a3b8;border-radius:6
 table.sheet-table{width:100%;border-collapse:collapse;min-width:1080px}
 table.sheet-table th,table.sheet-table td{border:1px solid #cbd5e1;padding:5px;font-size:12px}
 table.sheet-table th{position:sticky;top:0;background:#e2e8f0;z-index:2;font-weight:700}
+
+
+
+*/---share---/*
+
+.share-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:12px 18px;background:#f8fafc;border-top:1px solid #e2e8f0}
+.share-label{font-size:13px;font-weight:700;color:#123f67;margin-right:4px}
+.share-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:none;border-radius:8px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;text-decoration:none}
+.sh-fb{background:#1877f2}
+.sh-wa{background:#25d366}
+.sh-x{background:#0f172a}
+.sh-copy{background:#123f67}
+.sh-native{background:#176b87}
+.share-btn:hover{opacity:.9}
+
+
+
+
+
+  
 </style>
 </head>
 <body>
@@ -143,12 +187,23 @@ table.sheet-table th{position:sticky;top:0;background:#e2e8f0;z-index:2;font-wei
     <h2>विद्यालय स्तरीय हाजिरी जवाफ प्रतियोगितात्मक प्रश्नोत्तर</h2>
     <p>सहभागी समूहहरूले नाम दर्ता गरी पालैपालो प्रश्न छान्दै सीमित समयमा उत्तर दिन सकिने प्रणाली</p>
   </div>
+
+<div class="share-bar">
+  <span class="share-label"><i class="fa-solid fa-share-nodes"></i> सेयर गर्नुहोस्:</span>
+  <button type="button" class="share-btn sh-native" onclick="nativeShareQuiz()"><i class="fa-solid fa-share"></i> Share</button>
+  <a class="share-btn sh-fb" id="shFb" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i> Facebook</a>
+  <a class="share-btn sh-wa" id="shWa" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+  <a class="share-btn sh-x" id="shX" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i> Twitter</a>
+ <!----- <button type="button" class="share-btn sh-copy" onclick="copyQuizLink()"><i class="fa-solid fa-link"></i> Link Copy</button>--------->
+  <span id="copyMsg" style="font-size:12px;font-weight:700;color:#16a34a;"></span>
+</div>  
 </section>
 
 <main>
 <section class="quiz-wrapper" id="quiz-section">
   <div class="quiz-header">
     <h1>🧠 हाजिरी जवाफ क्विज</h1>
+<button class="share-btn sh-native" onclick="nativeShareQuiz()"><i class="fa-solid fa-share-nodes"></i> Share</button>
     <div class="header-controls">
       <div class="filter-box">
         <select id="categoryFilter"><option value="ALL">सबै विषय</option></select>
@@ -557,6 +612,41 @@ table.sheet-table th{position:sticky;top:0;background:#e2e8f0;z-index:2;font-wei
   function saResetPass(){saPost({action:"resetPassByUsername",adminPassword:saPassVal,targetUsername:document.getElementById("saTargetUser").value.trim(),newPassword:document.getElementById("saResetPass").value.trim()}).then(d=>{document.getElementById("saMsg").textContent=d.message;});}
 
   loadQuizData();
+
+
+
+
+
+
+
+
+
+
+
+
+
+  const QUIZ_SHARE_URL = "https://shamser.info.np/QuizApp.html";
+const QUIZ_SHARE_TEXT = "QuizApp - विद्यालय स्तरीय हाजिरी जवाफ प्रतियोगितात्मक प्रश्नोत्तर";
+
+document.getElementById("shFb").href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(QUIZ_SHARE_URL);
+document.getElementById("shWa").href = "https://wa.me/?text=" + encodeURIComponent(QUIZ_SHARE_TEXT + " " + QUIZ_SHARE_URL);
+document.getElementById("shX").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(QUIZ_SHARE_TEXT) + "&url=" + encodeURIComponent(QUIZ_SHARE_URL);
+
+function nativeShareQuiz() {
+  if (navigator.share) {
+    navigator.share({ title: QUIZ_SHARE_TEXT, text: QUIZ_SHARE_TEXT, url: QUIZ_SHARE_URL }).catch(() => {});
+  } else {
+    copyQuizLink();
+  }
+}
+
+function copyQuizLink() {
+  navigator.clipboard.writeText(QUIZ_SHARE_URL).then(() => {
+    const m = document.getElementById("copyMsg");
+    m.textContent = "✅ लिंक कपी भयो!";
+    setTimeout(() => { m.textContent = ""; }, 2500);
+  });
+}
 </script>
 </body>
 </html>
